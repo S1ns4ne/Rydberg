@@ -38,3 +38,24 @@ if os.environ.get("RYDBERG_NO_NUMBA", "") not in ("1", "true", "yes"):
         inward = njit(cache=True)(inward_py)
         outward = njit(cache=True)(outward_py)
         USE_NUMBA = True
+
+
+def inward_cut_py(f, x, y, check, i_stop):
+    """Интегрирование снаружи внутрь до индекса i_stop (обрыв у остова, щелочные атомы).
+    В точках, где check[i] != 0 (классически запрещённая область под барьером),
+    рост |u| или смена знака означают нефизическое решение: обрезаем y[:i] = 0.
+    Возвращает индекс, ниже которого y = 0."""
+    for i in range(len(x) - 2, i_stop, -1):
+        y[i - 1] = ((12 - 10 * f[i]) * y[i] - f[i + 1] * y[i + 1]) / f[i - 1]
+        if check[i - 1] != 0 and (
+                y[i - 1] * y[i] <= 0 or
+                abs(y[i - 1]) * np.sqrt(x[i - 1]) > abs(y[i]) * np.sqrt(x[i])):
+            y[:i] = 0.0
+            return i
+    y[:i_stop] = 0.0
+    return i_stop
+
+
+inward_cut = inward_cut_py
+if USE_NUMBA:
+    inward_cut = njit(cache=True)(inward_cut_py)

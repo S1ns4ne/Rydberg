@@ -52,6 +52,12 @@
   тепловым полем.
 - Сверка с ARC: `results/compare_arc_H.md`.
 - Кинетика населённостей: `results/fig_cascade_H.png`, `results/cascade_H.csv`.
-- Дальше: рубидий (квантовые дефекты, обрыв у остова), кудит.
+- Рубидий-87 (`atoms.py`, `alkali.py`, состояния (n, l, j)): модельный потенциал
+  Marinescu 1994 + поляризация остова, либо кулоновское приближение. Сверено с
+  экспериментом (5p, 6s; ридберговские nS/nP/nD при 300 K) и таблицей VII Beterov 2009 —
+  см. `results/validation_Rb.md`, `python scripts/rubidium_validation.py` (~5 мин).
+      from rydberg import alkali
+      alkali.decay_rates(30, 0, 1, 300).tau_eff    # 30S1/2, 300 K; j передаётся как 2j
+- Дальше: кинетика для Rb, кудит.
 
 Правило: функции живут только в src/, в скриптах и ноутбуках их импортируем, а не копируем.

@@ -1,0 +1,49 @@
+# Rb Rydberg effective lifetimes at T = 300 K, experiment:
+#   nS, nD: Nascimento et al., PRA 74, 054501 (2006)
+#   nP:     de Oliveira et al., PRA 65, 031401(R) (2002), divided by 2 (see Beterov 2009)
+# Digitized from the vector data of Beterov et al. 2009, Fig. 6 (marker centers,
+# axis calibration residual < 0.02 us). Error bars ~ +-1 us (read from the figure).
+# Columns: series n tau_us
+S 28 11.42
+S 29 13.0
+S 30 14.28
+S 31 15.56
+S 32 17.14
+S 33 17.47
+S 34 20.0
+S 35 22.89
+S 36 26.07
+S 37 28.28
+S 38 29.88
+S 39 32.42
+S 40 35.61
+S 41 36.89
+S 42 37.51
+S 43 39.42
+S 44 43.24
+P 33 32.85
+P 34 34.68
+P 35 38.4
+P 36 42.49
+P 37 46.82
+P 38 49.26
+P 39 53.8
+P 40 58.72
+P 41 62.62
+P 42 64.7
+D 27 11.6
+D 28 13.06
+D 29 13.64
+D 30 14.52
+D 31 16.27
+D 32 16.27
+D 33 18.88
+D 34 20.35
+D 35 23.55
+D 36 25.59
+D 37 28.51
+D 38 29.69
+D 39 31.73
+D 40 34.36
+D 41 37.57
+D 42 40.18

@@ -6,3 +6,4 @@ from .dipole import dipole_element, dipole_squared_summed
 from .rates import transitions, rate_coefficient, nbar
 from .continuum import ionization_rate
 from .lifetime import decay_rates, lifetime, bbr_rate_cooke_gallagher
+from . import atoms, alkali
