@@ -42,3 +42,16 @@ def test_python_fallback_kernel_matches_analytic():
     exact /= np.sqrt(np.sum(exact**2 * 2 * x) * h)
     assert np.max(np.abs(u - exact)) < 1e-4
     assert abs(abs(radial_integral(1, 0, 2, 1)) - 128 * np.sqrt(6) / 243) < 1e-8
+
+
+@needs_numba
+@pytest.mark.parametrize("n,l,j2,kind", [(5, 0, 1, "model"), (5, 1, 3, "model"), (4, 2, 5, "model"),
+                                         (30, 0, 1, "model"), (30, 1, 3, "coulomb"),
+                                         (60, 3, 7, "model"), (80, 2, 5, "coulomb")])
+def test_alkali_inward_cut_numba_equals_python(monkeypatch, n, l, j2, kind):
+    # рубидий: обрыв у остова (_numerov.inward_cut), numba и чистый Python побитно одинаковы
+    from rydberg import alkali
+    x, u_fast = alkali.numerov_alkali(n, l, j2, kind)
+    monkeypatch.setattr(alkali, "inward_cut", _numerov.inward_cut_py)
+    x2, u_py = alkali.numerov_alkali(n, l, j2, kind)
+    assert np.array_equal(x, x2) and np.array_equal(u_fast, u_py)
