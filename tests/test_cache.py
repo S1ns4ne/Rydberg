@@ -26,3 +26,25 @@ def test_radial_cache_is_used(tmp_path):
         assert radial.radial_integral(5, 1, 4, 0) == 123.0
     radial._radial_cached.cache_clear()
     assert radial.radial_integral(5, 1, 4, 0) != 123.0          # без кэша — честный расчёт
+
+
+def test_alkali_radial_cache(tmp_path):
+    # Rb: тот же механизм, отдельный файл, ключ включает j и модель
+    from rydberg import alkali
+    path = tmp_path / "cache_radial_Rb.npz"
+    alkali._radial.cache_clear()
+    ref = alkali.radial_integral(12, 0, 1, 9, 1, 3, kind="coulomb")
+    alkali._radial.cache_clear()
+    with use_radial_cache(path, atom="Rb") as store:
+        assert alkali.radial_integral(12, 0, 1, 9, 1, 3, kind="coulomb") == ref
+        assert len(store) == 1
+    assert alkali._DISK_CACHE is None
+    store = DiskCache(path)
+    key = next(iter(store.data))
+    store[key] = 7.0
+    store.save()
+    alkali._radial.cache_clear()
+    with use_radial_cache(path, atom="Rb"):
+        assert alkali.radial_integral(9, 1, 3, 12, 0, 1, kind="coulomb") == 7.0
+        assert alkali.radial_integral(9, 1, 3, 12, 0, 1, kind="model") != 7.0
+    alkali._radial.cache_clear()

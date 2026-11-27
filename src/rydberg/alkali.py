@@ -50,13 +50,25 @@ def _u(n, l, j2, kind, h):
     return numerov_alkali(n, l, j2, kind, h)[1]
 
 
+# дисковый кэш (rydberg.cache.use_radial_cache(atom="Rb")): None — выключен;
+# ключ (n1, l1, j1, n2, l2, j2, код модели, h)
+_DISK_CACHE = None
+_KIND_CODE = {"model": 0, "coulomb": 1}
+
+
 @lru_cache(maxsize=None)
 def _radial(a, b, kind, h):
+    key = (*a, *b, _KIND_CODE[kind], h)
+    if _DISK_CACHE is not None and key in _DISK_CACHE:
+        return _DISK_CACHE.get(key)
     u1, u2 = _u(*a, kind, h), _u(*b, kind, h)
     m = min(len(u1), len(u2))
     x = h * np.arange(1, m + 1)
     d = atoms.dipole_operator(x**2, kind)
-    return float(simpson(u1[:m] * u2[:m] * d * 2 * x, x=x))
+    R = float(simpson(u1[:m] * u2[:m] * d * 2 * x, x=x))
+    if _DISK_CACHE is not None:
+        _DISK_CACHE[key] = R
+    return R
 
 
 def radial_integral(n1, l1, j1, n2, l2, j2, kind=KIND_DEFAULT, h=H_DEFAULT):

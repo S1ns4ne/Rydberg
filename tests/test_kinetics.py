@@ -146,3 +146,15 @@ def test_groups_sum_to_one(warm):
     g = group_populations(P, rm, N0, L0)
     assert np.allclose(sum(g.values()), 1, atol=1e-10)
     assert g["10p"][0] == 1
+
+
+def test_uniform_grid_stepping_matches_direct(warm):
+    # на равномерной сетке P считается шагами expm(M dt); совпадает с expm(M t) для каждого t
+    rm = warm[300]
+    i = rm.index(N0, L0)
+    tau = tau_eff(300, ionization=True)
+    t = np.linspace(0, 5, 51) * tau
+    a = evolve(rm.M, i, t)
+    b = np.array([evolve(rm.M, i, [x])[0] for x in t])
+    assert np.max(np.abs(a - b)) < 1e-12
+    assert np.all(a >= 0) and np.max(np.abs(a.sum(axis=1) - 1)) < 1e-10

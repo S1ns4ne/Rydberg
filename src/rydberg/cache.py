@@ -6,8 +6,9 @@
 Папка: переменная окружения RYDBERG_CACHE_DIR, иначе results/ проекта (если есть),
 иначе ~/.cache/rydberg. Удалить кэш = удалить файлы results/cache_*.npz.
 
-Радиальные интегралы: rydberg.radial смотрит в кэш, включённый через
-use_radial_cache(); ключ (n1, l1, n2, l2, h) с упорядоченной парой уровней.
+Радиальные интегралы: rydberg.radial (водород) и rydberg.alkali (Rb) смотрят в кэш,
+включённый через use_radial_cache(atom=...); ключ — упорядоченная пара уровней
+(n1, l1, n2, l2, h) или (n1, l1, j1, n2, l2, j2, модель, h).
 """
 import os
 from contextlib import contextmanager
@@ -68,16 +69,25 @@ class DiskCache:
 
 
 @contextmanager
-def use_radial_cache(path=None):
-    """Внутри блока radial_integral берёт/кладёт значения в дисковый кэш;
-    при выходе кэш сохраняется. Вложенные вызовы используют внешний кэш."""
-    if radial._DISK_CACHE is not None:
-        yield radial._DISK_CACHE
+def use_radial_cache(path=None, atom="H"):
+    """Внутри блока радиальные интегралы берутся/кладутся в дисковый кэш;
+    при выходе кэш сохраняется. atom="H" — rydberg.radial (cache_radial.npz),
+    atom="Rb" — rydberg.alkali (cache_radial_Rb.npz). Вложенные вызовы используют
+    внешний кэш."""
+    if atom == "H":
+        module, default = radial, "cache_radial.npz"
+    elif atom == "Rb":
+        from . import alkali
+        module, default = alkali, "cache_radial_Rb.npz"
+    else:
+        raise ValueError("atom: 'H' или 'Rb'")
+    if module._DISK_CACHE is not None:
+        yield module._DISK_CACHE
         return
-    store = DiskCache(path or cache_dir() / "cache_radial.npz")
-    radial._DISK_CACHE = store
+    store = DiskCache(path or cache_dir() / default)
+    module._DISK_CACHE = store
     try:
         yield store
     finally:
-        radial._DISK_CACHE = None
+        module._DISK_CACHE = None
         store.save()
