@@ -55,9 +55,13 @@
 - Рубидий-87 (`atoms.py`, `alkali.py`, состояния (n, l, j)): модельный потенциал
   Marinescu 1994 + поляризация остова, либо кулоновское приближение. Сверено с
   экспериментом (5p, 6s; ридберговские nS/nP/nD при 300 K) и таблицей VII Beterov 2009 —
-  см. `results/validation_Rb.md`, `python scripts/rubidium_validation.py` (~5 мин).
+  см. `results/validation_Rb.md`, `python scripts/rubidium_validation.py` (~40 с с numba).
       from rydberg import alkali
       alkali.decay_rates(30, 0, 1, 300).tau_eff    # 30S1/2, 300 K; j передаётся как 2j
-- Дальше: кинетика для Rb, кудит.
+- Сверка Rb с ARC: `results/compare_arc_Rb.md` (`python scripts/compare_arc_rubidium.py`).
+- Кинетика Rb: `populations(50, 0, 300, times, atom="Rb", j2=1)`;
+  `python scripts/cascade_Rb.py` → `results/fig_cascade_Rb.png`.
+- Отчёты: `REPORT_claude_code.md` (водород), `REPORT_claude_code_Rb.md` (рубидий).
+- Дальше: кудит.
 
 Правило: функции живут только в src/, в скриптах и ноутбуках их импортируем, а не копируем.
