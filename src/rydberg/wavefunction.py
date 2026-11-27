@@ -13,6 +13,7 @@ u(r) = r * R(r), нормировка: интеграл u^2 dr = 1.
 import numpy as np
 from scipy.special import eval_genlaguerre, gammaln
 from scipy.integrate import simpson
+from ._numerov import inward
 
 H_DEFAULT = 0.005          # шаг по x = sqrt(r)
 
@@ -52,16 +53,11 @@ def numerov_xu(n, l, h=H_DEFAULT):
     y[-1], y[-2] = 0.0, 1e-10                         # стартовые значения на краю
     r_in = n**2 - n * np.sqrt(n**2 - l * (l + 1))     # внутренняя точка поворота
 
-    for i in range(len(x) - 2, 0, -1):
-        y[i - 1] = ((12 - 10 * f[i]) * y[i] - f[i + 1] * y[i + 1]) / f[i - 1]
-        # под центробежным барьером физическое решение убывает к r=0;
-        # если |u| начал расти или сменил знак (узлов под барьером нет),
-        # это вылезает нефизическое решение ~ r^(-l): обрезаем
-        if l > 0 and r[i - 1] < r_in and (
-                y[i - 1] * y[i] <= 0 or
-                abs(y[i - 1]) * np.sqrt(x[i - 1]) > abs(y[i]) * np.sqrt(x[i])):
-            y[:i] = 0.0
-            break
+    # цикл Нумерова с обрывом под центробежным барьером (_numerov.inward_py):
+    # под барьером физическое решение убывает к r=0; если |u| начал расти
+    # или сменил знак (узлов под барьером нет), это вылезает нефизическое
+    # решение ~ r^(-l): обрезаем
+    inward(f, x, r, y, l, r_in)
 
     u = np.sqrt(x) * y
     u /= np.sqrt(simpson(u**2 * 2 * x, x=x))          # нормировка: dr = 2x dx

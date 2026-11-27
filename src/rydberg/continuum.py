@@ -13,6 +13,7 @@
 import numpy as np
 from scipy.integrate import simpson
 from .wavefunction import numerov_xu, H_DEFAULT
+from ._numerov import outward
 from .radial import energy
 from .rates import nbar, MU_H, C_AU, T_AU, KB_AU
 
@@ -24,8 +25,7 @@ def continuum_u(E, l, x, h=H_DEFAULT):
     f = 1 + h**2 * Q / 12
     y = np.zeros_like(x)
     y[0], y[1] = x[0] ** (2 * l + 1.5), x[1] ** (2 * l + 1.5)   # u ~ r^(l+1) у нуля
-    for i in range(1, len(x) - 1):
-        y[i + 1] = ((12 - 10 * f[i]) * y[i] - f[i - 1] * y[i - 1]) / f[i + 1]
+    outward(f, y)
     u = np.sqrt(x) * y
     # нормировка по ВКБ-инварианту на внешней четверти сетки
     tail = slice(3 * len(x) // 4, len(x) - 2)

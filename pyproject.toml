@@ -5,9 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rydberg"
 version = "0.1.0"
-description = "Ридберговские состояния: волновые функции, радиальные интегралы, переходы, штарковские сдвиги"
+description = "Ридберговские состояния: волновые функции, радиальные интегралы, переходы, кинетика населённостей"
 requires-python = ">=3.9"
 dependencies = ["numpy", "scipy", "matplotlib"]
+
+[project.optional-dependencies]
+fast = ["numba"]                                  # ускорение циклов Нумерова
+arc = ["arc-alkali-rydberg-calculator"]           # scripts/compare_arc_hydrogen.py
 
 [tool.setuptools.packages.find]
 where = ["src"]
