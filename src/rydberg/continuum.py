@@ -12,9 +12,9 @@
 """
 import numpy as np
 from scipy.integrate import simpson
-from .wavefunction import numerov_xu, H_DEFAULT
+from .wavefunction import x_grid, H_DEFAULT
 from ._numerov import outward
-from .radial import energy
+from .radial import energy, _u
 from .rates import nbar, MU_H, C_AU, T_AU, KB_AU
 
 
@@ -37,7 +37,7 @@ def continuum_u(E, l, x, h=H_DEFAULT):
 
 def radial_integral_continuum(n, l, E, l2, h=H_DEFAULT):
     """R(nl -> E l') = integral u_nl r u_E dr, размерность a0 / sqrt(хартри)."""
-    x, u = numerov_xu(n, l, h)
+    x, u = x_grid(n, h), _u(n, l, h)                   # u_nl из кэша radial
     # континуум считаем на сетке вдвое длиннее по x (в 4 раза по r):
     # так нормировка по ВКБ берётся дальше от ядра и точнее (~0.1%)
     x_ext = h * np.arange(1, 2 * len(x) + 1)

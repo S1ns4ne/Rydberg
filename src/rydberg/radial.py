@@ -14,12 +14,22 @@ def _u(n, l, h):
     return numerov_xu(n, l, h)[1]
 
 
+# дисковый кэш (rydberg.cache.use_radial_cache): None — выключен
+_DISK_CACHE = None
+
+
 @lru_cache(maxsize=None)
 def _radial_cached(n1, l1, n2, l2, h):
+    key = (n1, l1, n2, l2, h)
+    if _DISK_CACHE is not None and key in _DISK_CACHE:
+        return _DISK_CACHE.get(key)
     u1, u2 = _u(n1, l1, h), _u(n2, l2, h)
     m = min(len(u1), len(u2))                         # общий кусок сетки
     x = h * np.arange(1, m + 1)
-    return float(simpson(u1[:m] * u2[:m] * 2 * x**3, x=x))
+    R = float(simpson(u1[:m] * u2[:m] * 2 * x**3, x=x))
+    if _DISK_CACHE is not None:
+        _DISK_CACHE[key] = R
+    return R
 
 
 def radial_integral(n1, l1, n2, l2, h=H_DEFAULT):

@@ -33,3 +33,16 @@ def test_p2_sum_rule_10d():
 def test_ionization_positive_and_grows_with_T():
     a, b = ionization_rate(20, 0, 300, n_nodes=24), ionization_rate(20, 0, 600, n_nodes=24)
     assert 0 < a < b
+
+
+def test_bound_function_not_recomputed(monkeypatch):
+    # радиальный интеграл в континуум берёт u_nl из кэша radial._u,
+    # а не пересчитывает Нумерова на каждом узле по энергии
+    import rydberg.continuum as cont
+    import rydberg.radial as rad
+    calls = []
+    orig = rad.numerov_xu
+    monkeypatch.setattr(rad, "numerov_xu", lambda *a: calls.append(a) or orig(*a))
+    rad._u.cache_clear()
+    vals = [cont.radial_integral_continuum(7, 2, E, 3) for E in (1e-4, 1e-3, 1e-2)]
+    assert len(calls) == 1 and all(v != 0 for v in vals)
